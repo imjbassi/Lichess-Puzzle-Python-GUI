@@ -1,0 +1,4 @@
+pandas>=2.0
+python-chess>=1.10
+CairoSVG>=2.7
+Pillow>=10.0
