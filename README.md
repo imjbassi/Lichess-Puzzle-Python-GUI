@@ -77,7 +77,7 @@ Run the app:
 python chess_puzzle_app.py
 ```
 
-Use **Next >>** / **<< Previous** to step through the puzzle's solution moves in the correct board orientation. The rating, themes, and whose turn it is are shown above the board, and the FEN is printed to the console for every new puzzle:
+Use **Next >>** / **<< Previous** to step through the puzzle's solution moves (the board is always drawn from White's side). The rating, themes, and whose turn it is are shown above the board, and the FEN is printed to the console for every new puzzle:
 
 <img src="https://raw.githubusercontent.com/imjbassi/Lichess-Puzzle-Python-GUI/main/Images/Terminal%20Example.png" width="400">
 

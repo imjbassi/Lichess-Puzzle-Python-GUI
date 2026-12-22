@@ -11,12 +11,14 @@ import pandas as pd
 from cairosvg import svg2png
 from PIL import ImageTk
 
-CSV_FILE = "lichess_db_puzzle.csv"
+CSV_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lichess_db_puzzle.csv")
 BOARD_SIZE = 360
 
 
 def load_puzzles_from_csv(csv_file: str) -> pd.DataFrame:
     if not os.path.exists(csv_file):
+        root = tk.Tk()
+        root.withdraw()
         messagebox.showerror(
             "Puzzle database not found",
             f"Couldn't find '{csv_file}'.\n\n"
@@ -24,6 +26,7 @@ def load_puzzles_from_csv(csv_file: str) -> pd.DataFrame:
             "decompress the .zst file, and place the resulting CSV next to this script "
             f"(or update CSV_FILE in {os.path.basename(__file__)}).",
         )
+        root.destroy()
         sys.exit(1)
     return pd.read_csv(csv_file)
 
@@ -116,15 +119,14 @@ class ChessPuzzleApp:
         self.canvas.image = tk_img
 
     def update_moves(self):
-        to_play_color = "Black to move" if self.fen.split()[1] == "w" else "White to move"
-        self.turn_label.config(text=to_play_color)
         self.display_current_board()
 
         at_last_move = self.move_index >= len(self.uci_moves) - 1
         self.next_button.config(state=tk.DISABLED if at_last_move else tk.NORMAL)
         self.prev_button.config(state=tk.DISABLED if self.move_index <= 0 else tk.NORMAL)
 
-        if at_last_move:
+        if at_last_move and not self.puzzle_completed:
+            self.puzzle_completed = True
             self.solved_count += 1
             self._update_score()
 
@@ -134,6 +136,8 @@ class ChessPuzzleApp:
             move = chess.Move.from_uci(uci_move)
             if move in board.legal_moves:
                 board.push(move)
+        to_play_color = "White to move" if board.turn == chess.WHITE else "Black to move"
+        self.turn_label.config(text=to_play_color)
         self.display_chessboard(board.fen())
 
     def _update_score(self):
@@ -151,6 +155,7 @@ class ChessPuzzleApp:
         self.theme_label.config(text=themes)
 
         self.move_index = 0
+        self.puzzle_completed = False
         self.seen_count += 1
         self.next_button.config(state=tk.NORMAL)
         self.prev_button.config(state=tk.DISABLED)
